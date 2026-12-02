@@ -1,0 +1,10 @@
+[workspace]
+resolver = "3"
+members = [
+    "restaurant/banquette",
+    "restaurant/cellar",
+    "restaurant/maitre-d",
+    "restaurant/bistrot",
+]
+
+[workspace.dependencies]
