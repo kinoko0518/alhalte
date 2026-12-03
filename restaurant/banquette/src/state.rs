@@ -103,15 +103,21 @@ impl StateMachine {
     }
 
     pub fn read(&self, state: StateID) -> rusqlite::Result<HashMap<String, StateV>> {
-        let mut stmt = self
-            .connection
-            .prepare("SELECT key value FROM states WHERE manifest_id = $1 AND state_id = $2")?;
+        let mut stmt = self.connection.prepare_cached(
+            "SELECT key value FROM states WHERE manifest_id = $1 AND state_id = $2",
+        )?;
         let (m, s) = state.to_tuple();
 
         stmt.query_map(params![m, s], |row| {
             let key: String = row.get(0)?;
-            let value: Vec<u8> = row.get(1)?;
             let hash = Self::key_id(state, &key);
+
+            let value: Vec<u8> = self
+                .dirtybuffer
+                .get(&hash)
+                .map(|x| x.2.clone())
+                .flatten()
+                .unwrap_or(row.get(1)?);
 
             let seq = self.get_seq(&hash);
             let incrn = self.incrn;
