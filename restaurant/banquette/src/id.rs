@@ -1,31 +1,33 @@
 #[derive(Clone, Copy)]
-pub struct ManifestID(u32);
+pub struct ManifestID(pub u32);
 
 #[derive(Clone, Copy)]
-pub struct ChannelID((ManifestID, u32));
+pub struct ChannelID {
+    pub manifest: ManifestID,
+    pub channel: u32,
+}
 #[derive(Clone, Copy)]
-pub struct StateID((ManifestID, u32));
+pub struct StateID {
+    pub manifest: ManifestID,
+    pub channel: u32,
+}
 
 impl ChannelID {
     pub fn to_u64(self) -> u64 {
-        let (m, c) = self.0;
-        (m.0 as u64) << 32 | c as u64
+        (self.manifest.0 as u64) << 32 | self.channel as u64
     }
 
     pub fn to_tuple(self) -> (u32, u32) {
-        let (m, c) = self.0;
-        (m.0, c)
+        (self.manifest.0, self.channel)
     }
 }
 
 impl StateID {
     pub fn to_u64(self) -> u64 {
-        let (m, s) = self.0;
-        (m.0 as u64) << 32 | s as u64
+        (self.manifest.0 as u64) << 32 | self.channel as u64
     }
 
     pub fn to_tuple(self) -> (u32, u32) {
-        let (m, s) = self.0;
-        (m.0, s)
+        (self.manifest.0, self.channel)
     }
 }

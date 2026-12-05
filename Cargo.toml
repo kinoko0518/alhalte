@@ -8,3 +8,8 @@ members = [
 ]
 
 [workspace.dependencies]
+blake3 = "1.8.9"
+nohash-hasher = "0.2.0"
+rand = "0.10.4"
+rand_chacha = "0.10.0"
+rusqlite = "0.43.0"

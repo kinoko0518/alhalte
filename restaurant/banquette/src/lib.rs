@@ -1,9 +1,10 @@
-use crate::state::StateMachine;
+use crate::{channel::ChannelMachine, state::StateMachine};
 
+pub mod channel;
 pub mod id;
 pub mod state;
 
 pub struct Banquette {
-    entropy: u128,
+    channel: ChannelMachine,
     state: StateMachine,
 }

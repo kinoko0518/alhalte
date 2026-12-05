@@ -4,7 +4,8 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-blake3 = "1.8.9"
-nohash-hasher = "0.2.0"
-rand = "0.10.4"
-rusqlite = "0.43.0"
+blake3.workspace = true
+nohash-hasher.workspace = true
+rand.workspace = true
+rand_chacha.workspace = true
+rusqlite.workspace = true
