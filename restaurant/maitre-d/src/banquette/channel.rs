@@ -18,10 +18,10 @@ pub struct SentMessage {
 type Entropy = [u8; 32];
 
 pub struct ReceptMessage {
-    timestamp: i64,
-    account_id: AccountID,
-    entropy: Entropy,
-    payload: Vec<u8>,
+    pub timestamp: i64,
+    pub account_id: AccountID,
+    pub entropy: Entropy,
+    pub payload: Vec<u8>,
 }
 
 fn message_row_to_message(row: &Row) -> rusqlite::Result<(u32, ReceptMessage)> {
