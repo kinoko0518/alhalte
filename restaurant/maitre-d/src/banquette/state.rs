@@ -4,7 +4,7 @@ use nohash_hasher::IntMap;
 use rand::random;
 use rusqlite::{Connection, params};
 
-use crate::id::StateID;
+use crate::banquette::id::StateID;
 
 pub struct StateMachine {
     connection: Connection,

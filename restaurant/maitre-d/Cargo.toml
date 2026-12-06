@@ -10,3 +10,5 @@ jiff.workspace = true
 rusqlite.workspace = true
 rand.workspace = true
 rand_chacha.workspace = true
+blake3.workspace = true
+nohash-hasher.workspace = true

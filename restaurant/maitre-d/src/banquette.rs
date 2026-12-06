@@ -1,4 +1,4 @@
-use crate::{channel::ChannelMachine, state::StateMachine};
+use crate::banquette::{channel::ChannelMachine, state::StateMachine};
 
 pub mod channel;
 pub mod id;

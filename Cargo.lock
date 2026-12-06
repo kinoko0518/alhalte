@@ -79,17 +79,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "banquette"
-version = "0.1.0"
-dependencies = [
- "blake3",
- "nohash-hasher",
- "rand",
- "rand_chacha",
- "rusqlite",
-]
-
-[[package]]
 name = "base64ct"
 version = "1.8.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -487,7 +476,9 @@ version = "0.1.0"
 dependencies = [
  "argon2",
  "axum",
+ "blake3",
  "jiff",
+ "nohash-hasher",
  "rand",
  "rand_chacha",
  "rusqlite",
