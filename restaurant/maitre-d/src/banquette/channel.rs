@@ -1,7 +1,7 @@
 use nohash_hasher::IntMap;
 use rand::SeedableRng;
 use rand_chacha::ChaChaRng;
-use rusqlite::{Connection, params};
+use rusqlite::{Connection, Row, params};
 
 use crate::{account::AccountID, banquette::id::ChannelID};
 
@@ -11,8 +11,36 @@ pub struct ChannelMachine {
     seq: IntMap<u64, u32>,
 }
 
-pub struct Message {
+pub struct SentMessage {
     pub payload: Vec<u8>,
+}
+
+type Entropy = [u8; 32];
+
+pub struct ReceptMessage {
+    timestamp: i64,
+    account_id: AccountID,
+    entropy: Entropy,
+    payload: Vec<u8>,
+}
+
+fn message_row_to_message(row: &Row) -> rusqlite::Result<(u32, ReceptMessage)> {
+    let seq: u32 = row.get(0)?;
+    let timestamp: i64 = row.get(1)?;
+    let entropy: Entropy = row.get(2)?;
+    let account_id = {
+        let raw: [u8; 16] = row.get(3)?;
+        AccountID(u128::from_le_bytes(raw))
+    };
+    let payload: Vec<u8> = row.get(4)?;
+    let message = ReceptMessage {
+        timestamp,
+        account_id,
+        entropy,
+        payload,
+    };
+
+    Ok((seq, message))
 }
 
 impl ChannelMachine {
@@ -62,14 +90,7 @@ impl ChannelMachine {
         }
     }
 
-    pub fn append(
-        &mut self,
-        channel: ChannelID,
-        message: &Message,
-        now: jiff::Timestamp,
-        account_id: AccountID,
-    ) -> rusqlite::Result<()> {
-        let timestamp = now.as_second();
+    pub fn append(&mut self, message: &ReceptMessage, channel: ChannelID) -> rusqlite::Result<()> {
         let sql = "
         INSERT INTO messages (
             manifest_id, channel_id, seq,
@@ -77,12 +98,7 @@ impl ChannelMachine {
         ) VALUES (
             ?1, ?2, ?3,
             ?4, ?5, ?6, ?7
-        )";
-        let entropy = {
-            let higher = self.rng.get_stream() as u128;
-            let lower = self.rng.get_stream() as u128;
-            (higher << 64 | lower).to_le_bytes()
-        };
+        );";
         let termination = self.termination(channel)?;
 
         self.connection.execute(
@@ -91,12 +107,35 @@ impl ChannelMachine {
                 channel.manifest.0,
                 channel.channel,
                 termination,
-                timestamp,
-                entropy,
-                account_id.0.to_le_bytes(),
+                message.timestamp,
+                message.timestamp,
+                message.account_id.0.to_le_bytes(),
                 message.payload,
             ],
         )?;
         Ok(())
+    }
+
+    pub fn read(
+        &self,
+        channel: ChannelID,
+        from: u32,
+    ) -> rusqlite::Result<Vec<(u32, ReceptMessage)>> {
+        let sql = "
+            SELECT (
+                seq, timestamp, entropy,
+                account_id, payload
+            ) FROM messages WHERE
+                manifest_id = ?1
+                AND channel_id = ?2
+                AND seq >= $3
+                ORDER BY seq;
+        ";
+        let mut stmt = self.connection.prepare(sql)?;
+        stmt.query_map(
+            params![channel.manifest.0, channel.channel, from],
+            message_row_to_message,
+        )?
+        .collect()
     }
 }
