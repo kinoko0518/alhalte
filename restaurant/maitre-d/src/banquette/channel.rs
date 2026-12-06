@@ -1,5 +1,5 @@
 use nohash_hasher::IntMap;
-use rand::SeedableRng;
+use rand::{Rng, SeedableRng};
 use rand_chacha::ChaChaRng;
 use rusqlite::{Connection, Row, params};
 
@@ -100,6 +100,11 @@ impl ChannelMachine {
             ?4, ?5, ?6, ?7
         );";
         let termination = self.termination(channel)?;
+        let entropy = {
+            let mut bytes = [0_u8; size_of::<Entropy>()];
+            self.rng.fill_bytes(&mut bytes);
+            bytes
+        };
 
         self.connection.execute(
             sql,
@@ -108,7 +113,7 @@ impl ChannelMachine {
                 channel.channel,
                 termination,
                 message.timestamp,
-                message.timestamp,
+                entropy,
                 message.account_id.0.to_le_bytes(),
                 message.payload,
             ],
